@@ -77,10 +77,11 @@ details.adv summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--mu
 .trow>:first-child{justify-self:start} .trow>:last-child{justify-self:end}
 .chip.big{font-size:1.25rem;font-weight:800;padding:8px 22px}
 .card.answer{padding:10px 12px;margin-bottom:6px}
-.tstatus{display:flex;align-items:center;gap:10px;height:3.9em;padding:6px 12px;border-radius:10px;background:var(--bg);font-weight:600;line-height:1.35}
+.tstatus{display:flex;align-items:center;gap:10px;height:5.2em;padding:6px 12px;border-radius:10px;background:var(--bg);font-weight:600;line-height:1.35}
 .tstatus .stx{flex:1;overflow-y:auto;max-height:100%}
 .tstatus .note{font-weight:400;font-size:.88rem;margin-top:2px;color:var(--ink)}
-.tstatus #next{flex:none;padding:9px 14px}
+.tstatus .acts{display:flex;flex-direction:column;gap:6px;flex:none;max-width:46%}
+.tstatus .acts .btn{padding:7px 12px;font-size:.85rem;line-height:1.2;white-space:normal;text-align:center}
 .tstatus.ok{background:var(--okbg);color:var(--ok)} .tstatus.ko{background:var(--kobg);color:var(--ko)}
 .tstatus.bad{background:var(--warnbg);color:var(--warn)} .tstatus.info{background:var(--bg);color:var(--ink)}
 .answer .row{margin-top:4px;flex-wrap:nowrap} .answer input{flex:1;font-size:1.15rem}
@@ -151,7 +152,7 @@ details.adv summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--mu
   <div class="trow"><span class="chip" id="hdLine"></span><span class="chip gold big" id="hdScore"></span><button class="btn primary small" id="quit">Terminer</button></div>
 
   <div class="card answer">
-    <div class="tstatus prompt" id="status" aria-live="polite"><div class="stx" id="stx"></div><button class="btn primary" id="next" hidden>Continuer</button></div>
+    <div class="tstatus prompt" id="status" aria-live="polite"><div class="stx" id="stx"></div><div class="acts"><button class="btn primary" id="next" hidden>Continuer</button><button class="btn primary" id="replayLine" hidden>Rejouer la ligne (sans score)</button></div></div>
     <div class="row" id="ansRow">
       <input type="text" id="ans" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ton coup : e4, Cf3, Fxc6, O-O…">
       <button id="go" class="btn primary">Valider</button>
@@ -503,18 +504,19 @@ function startSessionFromLines(lines){
 function later(fn, ms){ const t = setTimeout(fn, ms); S.timers.push(t); }
 function clearTimers(){ if(S) S.timers.forEach(clearTimeout); }
 
-function startLine(i){
+function startLine(i, noScore, pathOverride){
   const L = S.lines[i];
-  S.li = i; S.study = L.study; S.color = L.study.color; S.path = L.path.slice(); S.step = 0; S.mode = 'busy'; S.sel = null; S.dests = []; S.retry = false;
+  S.noScore = !!noScore;
+  S.li = i; S.study = L.study; S.color = L.study.color; S.path = (pathOverride || L.path).slice(); S.step = 0; S.mode = 'busy'; S.sel = null; S.dests = []; S.retry = false;
   show('train');
   $('#hdTitle').textContent = S.study.name;
   $('#ansRow').hidden = (cfg.mode === 'dnd');
-  updateHeader(); render(); $('#next').hidden = true; setInput(false);
+  updateHeader(); render(); $('#next').hidden = true; $('#replayLine').hidden = true; setInput(false);
   setStatus('prompt', 'À toi de jouer avec les ' + sideName(S.color));
   later(advance, S.path[0] && S.path[0].color !== S.color ? 500 : 0);
 }
 function updateHeader(){
-  $('#hdLine').textContent = 'Ligne ' + (S.li+1) + '/' + S.lines.length;
+  $('#hdLine').textContent = 'Ligne ' + (S.li+1) + '/' + S.lines.length + (S.noScore ? ' · sans score' : '');
   $('#hdScore').textContent = 'Score ' + S.score + '/' + S.asked;
 }
 function curNode(){ return S.step === 0 ? S.study.root : S.path[S.step-1]; }
@@ -578,7 +580,7 @@ function setStatus(kind, html){
 
 function advance(){
   if(!S) return;
-  $('#next').hidden = true;
+  $('#next').hidden = true; $('#replayLine').hidden = true;
   const node = S.path[S.step];
   if(!node){ endLine(); return; }
   if(node.color !== S.color){
@@ -674,15 +676,15 @@ function answer(mv){
   }
 
   const ls = S.lineStats[S.li];
-  ls.asked++; S.asked++;
+  if(!S.noScore){ ls.asked++; S.asked++; }
   if(match){
-    ls.ok++; S.score++;
+    if(!S.noScore){ ls.ok++; S.score++; }
     follow();
     render(true); updateHeader();
-    setStatus('ok', '✅ <b>Bravo !</b> +1 point' + note(match));
+    setStatus('ok', '✅ <b>Bravo !</b>' + (S.noScore ? '' : ' +1 point') + note(match));
     later(advance, 250);
   } else {
-    S.badLines.add(S.li);
+    if(!S.noScore) S.badLines.add(S.li);
     S.retry = true;
     S.mode = 'ask'; S.sel = null; S.dests = [];
     render(); updateHeader(); setInput(true);
@@ -695,11 +697,11 @@ function endLine(){
   render();
   if(S.li + 1 >= S.lines.length){
     setStatus('info', 'Tu as révisé toutes les lignes, félicitations ! Clique sur Terminer pour voir le bilan.');
-    const tb = $('#next'); tb.textContent = 'Terminer'; tb.hidden = false; tb.focus({preventScroll:true});
+    const tb = $('#next'); tb.textContent = 'Terminer'; tb.hidden = false; $('#replayLine').hidden = false; tb.focus({preventScroll:true});
     return;
   }
   setStatus('info', 'Ligne terminée !');
-  const nb = $('#next'); nb.textContent = 'Ligne suivante'; nb.hidden = false; nb.focus({preventScroll:true});
+  const nb = $('#next'); nb.textContent = 'Ligne suivante'; nb.hidden = false; $('#replayLine').hidden = false; nb.focus({preventScroll:true});
 }
 function onNext(){
   if(!S) return;
@@ -751,6 +753,7 @@ function init(){
   $('#go').onclick = submitText;
   $('#ans').onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); submitText(); } };
   $('#next').onclick = onNext;
+  $('#replayLine').onclick = () => { if(S && S.mode === 'done'){ clearTimers(); startLine(S.li, true, S.path); } };
   document.addEventListener('keydown', e => {
     if(e.key === 'Enter' && S && !$('#next').hidden && !$('#train').hidden){ e.preventDefault(); onNext(); }
   });
