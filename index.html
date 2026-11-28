@@ -135,6 +135,8 @@ details.adv summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--mu
   </header>
   <p class="ask">Quelle ouverture veux-tu réviser ?</p>
 
+  <p class="lead" id="loadMsg" style="text-align:center" hidden></p>
+
   <div class="cols">
     <div class="studies" id="studies-w" aria-label="Répertoire des Blancs"></div>
     <div class="studies" id="studies-b" aria-label="Répertoire des Noirs"></div>
@@ -175,49 +177,6 @@ details.adv summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--mu
 </main>
 
 <!-- ============ RÉPERTOIRES INTÉGRÉS ============ -->
-<script type="text/plain" class="builtin" data-color="b" data-name="Quatre Cavaliers">
-[Event "Répertoire Noirs: Quatre Cavaliers: 4.d4: variante écossaise"]
-[StudyName "Répertoire Noirs: Quatre Cavaliers"]
-[ChapterName "4.d4: variante écossaise"]
-
-1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. d4 (4. a3 d5 5. exd5 Nxd5 6. Bb5 Nxc3 7. bxc3 Bd6 8. d4 exd4 9. cxd4 O-O 10. O-O Bg4) 4... exd4 5. Nxd4 (5. Nd5 Be7 6. Nxd4 (6. Bf4 d6 7. Nxd4 Nxd5 8. exd5 Nxd4 9. Qxd4 O-O 10. O-O-O Bf6) (6. Bc4 O-O 7. O-O d6 8. Nxd4 Nxd4 9. Qxd4 Nxd5 10. Bxd5 Bf6) 6... Nxd5 7. exd5 Nxd4 8. Qxd4 O-O 9. Be2 Bf6) 5... Bb4 6. Nxc6 (6. a3 Bxc3+ 7. bxc3 Nxe4 8. Qe2 O-O 9. Qxe4 Re8) (6. Bg5 h6 7. Bh4 Qe7 8. f3 O-O) 6... bxc6 7. Bd3 O-O 8. O-O d5 9. exd5 (9. e5 Ng4 10. Bf4 (10. f4 Qh4 11. h3 Bc5+ 12. Kh1 Qg3 13. hxg4 Qh4#) 10... f6 11. exf6 Qxf6 12. Bg3 Bd6) 9... cxd5 10. Bg5 (10. h3 c6 11. Qf3 h6 12. Bf4 Bd6) 10... c6 11. Qf3 Be7 *
-
-
-[Event "Répertoire Noirs: Quatre Cavaliers: 4.Fb5: variante espagnole"]
-[StudyName "Répertoire Noirs: Quatre Cavaliers"]
-[ChapterName "4.Fb5: variante espagnole"]
-
-1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bb5 Bb4 5. O-O (5. Bxc6 dxc6 6. Nxe5 Qe7 7. d4 (7. f4 Bxc3 8. bxc3 Nxe4 9. O-O O-O) 7... Nxe4 8. O-O Nxc3 9. bxc3 Bd6 10. Re1 Be6) 5... O-O 6. d3 (6. Bxc6 dxc6 7. Nxe5 Re8 8. Nd3 Bxc3 9. dxc3 Nxe4) 6... Bxc3 7. bxc3 d6 8. Bg5 Qe7 9. Re1 Nd8 10. d4 Ne6 *
-
-
-[Event "Répertoire Noirs: Quatre Cavaliers: 4.Fc4: variante italienne"]
-[StudyName "Répertoire Noirs: Quatre Cavaliers"]
-[ChapterName "4.Fc4: variante italienne"]
-
-1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bc4 Nxe4 5. Nxe4 (5. Bxf7+ Kxf7 6. Nxe4 d5 7. Neg5+ Kg8 8. d4 h6 9. Nh3 Bg4) (5. O-O Nxc3 6. dxc3 Be7 7. Qd5 O-O 8. Nxe5 Nxe5 9. Qxe5 Bf6) 5... d5 6. Bd3 (6. Bxd5 Qxd5 7. Nc3 Qa5 8. O-O Bg4 9. h3 Bh5 10. d3 O-O-O) 6... dxe4 7. Bxe4 Bd6 8. O-O O-O 9. Re1 Bg4 *
-
-
-[Event "Répertoire Noirs: Quatre Cavaliers: 4.a3"]
-[StudyName "Répertoire Noirs: Quatre Cavaliers"]
-[ChapterName "4.a3"]
-
-1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. a3 d5 5. exd5 Nxd5 6. Bb5 Nxc3 7. bxc3 Bd6 8. d4 exd4 9. cxd4 O-O 10. O-O Bg4 11. c3 Qf6 12. Be2 h6 *
-
-
-[Event "Répertoire Noirs: Quatre Cavaliers: 4.g3"]
-[StudyName "Répertoire Noirs: Quatre Cavaliers"]
-[ChapterName "4.g3"]
-
-1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. g3 Bc5 5. Bg2 (5. Nxe5 Nxe5 6. d4 Bxd4 7. Qxd4 Nf3+) 5... d6 6. d3 a6 7. O-O O-O *
-
-
-[Event "Répertoire Noirs: Quatre Cavaliers: 4.Cxe5: Gambit Halloween"]
-[StudyName "Répertoire Noirs: Quatre Cavaliers"]
-[ChapterName "4.Cxe5: Gambit Halloween"]
-
-1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Nxe5 Nxe5 5. d4 Ng6 6. e5 Ng8 7. Bc4 d5 8. Bxd5 (8. Nxd5 Be6 9. Ne3 Bxc4 10. Nxc4 Qd7 11. O-O O-O-O) (8. exd6 Bxd6 9. Qf3 Nf6) 8... N8e7 9. Bg5 (9. Bb3 Nf5 10. Be3 Bb4 11. O-O Bxc3 12. bxc3 O-O) 9... c6 10. Bb3 h6 11. Be3 Nd5 *
-</script>
-
 <script>
 (function(){
 'use strict';
@@ -552,7 +511,7 @@ function startLine(i){
   $('#ansRow').hidden = (cfg.mode === 'dnd');
   updateHeader(); render(); $('#next').hidden = true; setInput(false);
   setStatus('prompt', 'À toi de jouer avec les ' + sideName(S.color));
-  later(advance, 900);
+  later(advance, S.path[0] && S.path[0].color !== S.color ? 500 : 0);
 }
 function updateHeader(){
   $('#hdLine').textContent = 'Ligne ' + (S.li+1) + '/' + S.lines.length;
@@ -610,7 +569,9 @@ function render(animate){
   $('#played').innerHTML = S.step ? movesText(S.path.slice(0, S.step), S.study.root.fen) : '<span class="mn">Aucun coup joué pour l\'instant.</span>';
 }
 function setInput(on){ $('#ans').disabled = !on; $('#go').disabled = !on; if(on && cfg.mode !== 'dnd') $('#ans').focus({preventScroll:true}); }
+let statusKind = 'prompt';
 function setStatus(kind, html){
+  statusKind = kind || 'prompt';
   $('#status').className = 'tstatus ' + (kind || 'prompt');
   $('#stx').innerHTML = html;
 }
@@ -621,14 +582,19 @@ function advance(){
   const node = S.path[S.step];
   if(!node){ endLine(); return; }
   if(node.color !== S.color){
-    S.mode = 'busy'; setInput(false);
-    S.step++; render(true); updateHeader();
-    later(advance, 700);
+    /* coup de la machine : joué aussitôt, et la main est rendue tout de suite (comme sur Lichess) */
+    S.step++;
+    updateHeader();
+    if(!S.path[S.step]){ S.mode = 'busy'; setInput(false); render(true); later(endLine, 350); return; }
+    goAsk(true);
     return;
   }
+  goAsk(false);
+}
+function goAsk(animate){
   S.mode = 'ask'; S.sel = null; S.dests = [];
-  render();
-  setStatus('prompt', 'À toi de jouer avec les ' + sideName(S.color));
+  render(animate);
+  if(statusKind !== 'ok') setStatus('prompt', 'À toi de jouer avec les ' + sideName(S.color));
   setInput(true);
 }
 
@@ -698,7 +664,7 @@ function answer(mv){
       follow();
       render(true); updateHeader();
       setStatus('prompt', 'À toi de jouer avec les ' + sideName(S.color) + note(match));
-      later(advance, 1000);
+      later(advance, 300);
     } else {
       S.mode = 'ask'; S.sel = null; S.dests = [];
       render(); setInput(true);
@@ -714,7 +680,7 @@ function answer(mv){
     follow();
     render(true); updateHeader();
     setStatus('ok', '✅ <b>Bravo !</b> +1 point' + note(match));
-    later(advance, 900);
+    later(advance, 250);
   } else {
     S.badLines.add(S.li);
     S.retry = true;
@@ -765,14 +731,21 @@ function showBilan(){
 }
 
 /* ---------- démarrage ---------- */
+function showLoadMsg(t){ const m = $('#loadMsg'); m.textContent = t; m.hidden = false; }
+
 function init(){
   Object.keys(UNI).forEach(c => { const im = new Image(); im.src = PIECE_URL(c); });
-  document.querySelectorAll('script.builtin').forEach((el, i) => {
-    const c = el.dataset.color;
-    const st = makeStudy(el.textContent, c, c + '-builtin-' + i, el.dataset.name);
-    if(st) studies.push(st);
-  });
-  renderStudies();
+  fetch('etudes.json?t=' + Date.now(), {cache:'no-store'})
+    .then(r => { if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(d => {
+      (d.etudes || []).forEach((e, i) => {
+        const st = makeStudy(e.pgn || '', e.couleur === 'w' ? 'w' : 'b', e.id || ('etude-' + i), e.nom || '');
+        if(st) studies.push(st);
+      });
+      renderStudies();
+      if(!studies.length) showLoadMsg('Aucune étude pour le moment.');
+    })
+    .catch(() => showLoadMsg('Impossible de charger les études. Vérifie ta connexion et recharge la page.'));
 
   document.querySelector('.cols').onclick = e => { const b = e.target.closest('.study'); if(b) startStudy(b.dataset.id); };
   $('#go').onclick = submitText;
