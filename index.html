@@ -516,8 +516,15 @@ const mixed = [];
 function buildMixed(){
   mixed.length = 0;
   ['w','b'].forEach(c => {
-    const members = studies.filter(s => s.color === c);
-    if(members.length) mixed.push({id:'all-' + c, color:c, name:'Répertoire ' + sideName(c), members});
+    const list = studies.filter(s => s.color === c);
+    if(!list.length) return;
+    /* les arbres de toutes les études de la couleur sont fusionnés : les lignes identiques ne comptent qu'une fois */
+    const byFen = {};
+    list.forEach(s => {
+      const g = byFen[s.root.fen] || (byFen[s.root.fen] = {id:'all-' + c, color:c, name:'Répertoire ' + sideName(c), root:{fen:s.root.fen, children:[], parent:null, comment:''}});
+      mergeInto(g.root, s.root, s.name);
+    });
+    mixed.push({id:'all-' + c, color:c, name:'Répertoire ' + sideName(c), members:Object.keys(byFen).map(k => byFen[k])});
   });
 }
 function findLaunch(id){ return studies.find(s => s.id === id) || mixed.find(x => x.id === id); }
