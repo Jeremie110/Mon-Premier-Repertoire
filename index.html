@@ -329,7 +329,6 @@ function studyBtn(s, c, d){
     + '</div><div class="sb">Tu joues les ' + sideName(c) + ' · ' + n + (n > 1 ? ' lignes' : ' ligne') + '</div></div></button>';
 }
 function renderStudies(){
-  buildMixed();
   const d = curDepth();
   let used = 0;
   ['w','b'].forEach(c => {
@@ -500,6 +499,7 @@ function enumerate(root, maxPly){
   maxPly = maxPly || Infinity;
   const out = [];
   (function rec(n, acc){
+    if(out.length >= 5000) return;
     if(!n.children.length || acc.length >= maxPly){ if(acc.length) out.push(acc.slice()); return; }
     for(const c of n.children){ acc.push(c); rec(c, acc); acc.pop(); }
   })(root, []);
@@ -513,6 +513,49 @@ function curDepth(){ const v = $('#depth').value; return v === 'max' ? 0 : +v; }
 /* toutes les lignes de l'étude ; ordre mélangé, en alternant les variantes pour varier dès le début */
 /* répertoires « Blancs » / « Noirs » : toutes les études de la couleur réunies */
 const mixed = [];
+/* ---------- transpositions ---------- */
+function posKey(fen){ return fen.split(' ').slice(0, 3).join(' '); }
+function mvKey(m){ return m.from + m.to + (m.promotion || ''); }
+
+/* Dans un répertoire (études d'une même couleur réunies) :
+   1. deux nœuds qui montrent la même position à la même profondeur partagent leurs continuations ;
+   2. un coup non écrit qui mène à une position déjà connue (même nombre de demi-coups) est ajouté comme « transposition » :
+      côté adversaire, c'est un coup possible de la machine ; côté élève, c'est un coup accepté (liste « alts »). */
+function addTranspositions(root, myColor){
+  const nodes = [], idx = {};
+  (function walk(n, ply){
+    n.ply = ply; n.alts = []; nodes.push(n);
+    const k = ply + '|' + posKey(n.fen);
+    (idx[k] || (idx[k] = [])).push(n);
+    n.children.forEach(c => walk(c, ply + 1));
+  })(root, 0);
+
+  Object.keys(idx).forEach(k => {
+    const g = idx[k];
+    if(g.length < 2) return;
+    const all = [];
+    g.forEach(n => n.children.forEach(c => { if(!all.some(x => mvKey(x) === mvKey(c))) all.push(c); }));
+    g.forEach(n => all.forEach(c => { if(!n.children.some(x => mvKey(x) === mvKey(c))) n.children.push(c); }));
+  });
+
+  nodes.slice().forEach(n => {
+    const turn = n.fen.split(' ')[1];
+    const ch = new Chess(n.fen);
+    ch.moves({verbose:true}).forEach(m => {
+      const key = mvKey(m);
+      if(n.children.some(x => mvKey(x) === key) || n.alts.some(x => mvKey(x) === key)) return;
+      ch.move({from:m.from, to:m.to, promotion:m.promotion});
+      const fen2 = ch.fen();
+      ch.undo();
+      const g = idx[(n.ply + 1) + '|' + posKey(fen2)];
+      const t = g && g.find(x => x.children.length);
+      if(!t) return;
+      const v = {san:m.san, from:m.from, to:m.to, promotion:m.promotion || '', color:m.color, fen:fen2, parent:n, children:t.children, alts:t.alts, comment:'', virtual:true};
+      (turn === myColor ? n.alts : n.children).push(v);
+    });
+  });
+}
+
 function buildMixed(){
   mixed.length = 0;
   ['w','b'].forEach(c => {
@@ -524,7 +567,9 @@ function buildMixed(){
       const g = byFen[s.root.fen] || (byFen[s.root.fen] = {id:'all-' + c, color:c, name:'Répertoire ' + sideName(c), root:{fen:s.root.fen, children:[], parent:null, comment:''}});
       mergeInto(g.root, s.root, s.name);
     });
-    mixed.push({id:'all-' + c, color:c, name:'Répertoire ' + sideName(c), members:Object.keys(byFen).map(k => byFen[k])});
+    const members = Object.keys(byFen).map(k => byFen[k]);
+    members.forEach(g => { try { addTranspositions(g.root, c); } catch(e){ /* en cas de souci, on garde l'arbre fusionné simple */ } });
+    mixed.push({id:'all-' + c, color:c, name:'Répertoire ' + sideName(c), members});
   });
 }
 function findLaunch(id){ return studies.find(s => s.id === id) || mixed.find(x => x.id === id); }
@@ -697,7 +742,8 @@ function answer(mv){
   S.mode = 'busy'; setInput(false);
   const cur = curNode();
   const expected = S.path[S.step];
-  const match = cur.children.find(c => c.from === mv.from && c.to === mv.to && (c.promotion||'') === (mv.promotion||''));
+  const same = c => c.from === mv.from && c.to === mv.to && (c.promotion||'') === (mv.promotion||'');
+  const match = cur.children.find(same) || (cur.alts || []).find(same);
   const note = n => n.comment ? '<div class="note">' + esc(n.comment) + '</div>' : '';
   const follow = () => {
     if(match !== expected){
@@ -792,6 +838,7 @@ function init(){
         const st = makeStudy(e.pgn || '', e.couleur === 'w' ? 'w' : 'b', e.id || ('etude-' + i), e.nom || '');
         if(st) studies.push(st);
       });
+      buildMixed();
       renderStudies();
       if(!studies.length) showLoadMsg('Aucune étude pour le moment.');
     })
